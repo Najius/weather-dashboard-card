@@ -8,7 +8,7 @@ const dev = process.env.ROLLUP_WATCH;
 export default {
   input: 'src/weather-dashboard-card.ts',
   output: {
-    file: 'dist/weather-dashboard-card.js',
+    file: 'dist/pollen-dashboard-card.js',
     format: 'es',
     sourcemap: dev ? true : false,
   },

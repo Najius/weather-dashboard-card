@@ -1,23 +1,48 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-interface WeatherDashboardConfig {
+interface PollenDashboardConfig {
   type: string;
-  entity?: string;
-  weather_entity?: string;
-  sun_entity?: string;
-  air_quality_entity?: string;
-  pollen_entities?: {
-    herbe?: string[];
-    arbres?: string[];
-    herbacees?: string[];
+  title?: string;
+  location?: string;
+  pollen_types?: {
+    gramine?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
+    aulne?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
+    bouleau?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
+    olivier?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
+    ambroisie?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
+    armoise?: {
+      concentration_today?: string;
+      concentration_tomorrow?: string;
+      level_today?: string;
+      level_tomorrow?: string;
+    };
   };
-  visibility_entity?: string;
-  humidity_entity?: string;
-  pressure_entity?: string;
-  name?: string;
-  show_pollen?: boolean;
-  show_air_quality?: boolean;
 }
 
 interface HomeAssistant {
@@ -25,25 +50,140 @@ interface HomeAssistant {
   callService: (domain: string, service: string, data?: any) => Promise<void>;
 }
 
-@customElement('weather-dashboard-card')
-export class WeatherDashboardCard extends LitElement {
+@customElement('pollen-dashboard-card')
+export class PollenDashboardCard extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
-  @state() private config!: WeatherDashboardConfig;
+  @state() private config!: PollenDashboardConfig;
 
-  static getStubConfig(): WeatherDashboardConfig {
+  static getStubConfig(): PollenDashboardConfig {
     return {
-      type: 'custom:weather-dashboard-card',
-      name: 'Bordeaux',
-      show_pollen: true,
-      show_air_quality: true,
+      type: 'custom:pollen-dashboard-card',
+      title: 'Pollen',
+      location: 'Bordeaux',
     };
   }
 
-  public setConfig(config: WeatherDashboardConfig): void {
+  public setConfig(config: PollenDashboardConfig): void {
     if (!config) {
       throw new Error('Invalid configuration');
     }
     this.config = config;
+  }
+
+  private getPollenData(type: string) {
+    const concentrationToday = this.hass?.states[`sensor.concentration_${type}_bordeaux`]?.state || '0';
+    const concentrationTomorrow = this.hass?.states[`sensor.concentration_${type}_bordeaux_j_1`]?.state || '0';
+    const levelToday = parseInt(this.hass?.states[`sensor.niveau_${type}_bordeaux`]?.state || '1');
+    const levelTomorrow = parseInt(this.hass?.states[`sensor.niveau_${type}_bordeaux_j_1`]?.state || '1');
+
+    return {
+      concentrationToday: parseFloat(concentrationToday).toFixed(1),
+      concentrationTomorrow: parseFloat(concentrationTomorrow).toFixed(1),
+      levelToday,
+      levelTomorrow,
+    };
+  }
+
+  private getLevelColor(level: number): string {
+    if (level <= 1) return '#34a853';
+    if (level === 2) return '#fbbc04';
+    if (level === 3) return '#ff9800';
+    return '#f44336';
+  }
+
+  private getLevelLabel(level: number): string {
+    if (level <= 1) return 'Faible';
+    if (level === 2) return 'Modéré';
+    if (level === 3) return 'Élevé';
+    return 'Très élevé';
+  }
+
+  private renderPollenItem(
+    icon: string,
+    name: string,
+    data: { concentrationToday: string; concentrationTomorrow: string; levelToday: number; levelTomorrow: number }
+  ) {
+    const colorToday = this.getLevelColor(data.levelToday);
+    const colorTomorrow = this.getLevelColor(data.levelTomorrow);
+    const labelToday = this.getLevelLabel(data.levelToday);
+    const percentToday = (data.levelToday / 4) * 100;
+    const percentTomorrow = (data.levelTomorrow / 4) * 100;
+    const circumference = 2 * Math.PI * 40;
+    const offsetToday = circumference - (percentToday / 100) * circumference;
+    const offsetTomorrow = circumference - (percentTomorrow / 100) * circumference;
+
+    return html`
+      <div class="pollen-item">
+        <div class="pollen-header">
+          <ha-icon icon="${icon}"></ha-icon>
+          <span class="pollen-name">${name}</span>
+        </div>
+
+        <div class="pollen-comparison">
+          <!-- Today -->
+          <div class="pollen-day">
+            <div class="day-label">Aujourd'hui</div>
+            <svg class="pollen-ring" viewBox="0 0 100 100">
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.1)"
+                stroke-width="8"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="${colorToday}"
+                stroke-width="8"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offsetToday}"
+                stroke-linecap="round"
+                transform="rotate(-90 50 50)"
+                class="pollen-progress"
+              />
+              <text x="50" y="50" text-anchor="middle" dy=".3em" class="level-text">${data.levelToday}/4</text>
+            </svg>
+            <div class="concentration">${data.concentrationToday} μg/m³</div>
+            <div class="level-label" style="color: ${colorToday}">${labelToday}</div>
+          </div>
+
+          <!-- Tomorrow -->
+          <div class="pollen-day">
+            <div class="day-label">Demain</div>
+            <svg class="pollen-ring" viewBox="0 0 100 100">
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.1)"
+                stroke-width="8"
+              />
+              <circle
+                cx="50"
+                cy="50"
+                r="40"
+                fill="none"
+                stroke="${colorTomorrow}"
+                stroke-width="8"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offsetTomorrow}"
+                stroke-linecap="round"
+                transform="rotate(-90 50 50)"
+                class="pollen-progress"
+              />
+              <text x="50" y="50" text-anchor="middle" dy=".3em" class="level-text">${data.levelTomorrow}/4</text>
+            </svg>
+            <div class="concentration">${data.concentrationTomorrow} μg/m³</div>
+            <div class="level-label" style="color: ${colorTomorrow}">${this.getLevelLabel(data.levelTomorrow)}</div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   protected render() {
@@ -51,177 +191,53 @@ export class WeatherDashboardCard extends LitElement {
       return html``;
     }
 
-    const location = this.config.name || 'Weather';
-    const sunEntity = this.config.sun_entity ? this.hass.states[this.config.sun_entity] : null;
-    const sunrise = sunEntity?.attributes?.next_rising
-      ? new Date(sunEntity.attributes.next_rising).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-      : '08:01';
-    const sunset = sunEntity?.attributes?.next_setting
-      ? new Date(sunEntity.attributes.next_setting).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-      : '18:30';
+    const title = this.config.title || 'Pollen';
+    const location = this.config.location || 'Bordeaux';
 
-    const airQuality = this.config.air_quality_entity
-      ? this.hass.states[this.config.air_quality_entity]?.state || 'Bon'
-      : 'Bon';
-
-    const visibility = this.config.visibility_entity
-      ? this.hass.states[this.config.visibility_entity]?.state || '9.7'
-      : '9.7';
-
-    const humidity = this.config.humidity_entity
-      ? this.hass.states[this.config.humidity_entity]?.state || '93.0'
-      : '93.0';
-
-    const pressure = this.config.pressure_entity
-      ? this.hass.states[this.config.pressure_entity]?.state || '1016'
-      : '1016';
+    const gramine = this.getPollenData('gramine');
+    const aulne = this.getPollenData('aulne');
+    const bouleau = this.getPollenData('bouleau');
+    const olivier = this.getPollenData('olivier');
+    const ambroisie = this.getPollenData('ambroisie');
+    const armoise = this.getPollenData('armoise');
 
     return html`
-      <div class="weather-dashboard">
-        <div class="header">
-          <ha-icon icon="mdi:arrow-left" class="back-icon"></ha-icon>
-          <h1 class="location">${location}</h1>
+      <div class="pollen-dashboard">
+        <div class="dashboard-header">
+          <ha-icon icon="mdi:flower-pollen" class="header-icon"></ha-icon>
+          <div class="header-text">
+            <h1 class="title">${title}</h1>
+            <div class="location">${location}</div>
+          </div>
         </div>
 
-        <div class="grid">
-          <!-- Sun Card -->
-          <div class="sun-card">
-            <div class="sun-time">
-              <ha-icon icon="mdi:weather-sunset-up"></ha-icon>
-              <span>${sunrise}</span>
-            </div>
-            <div class="sun-time">
-              <ha-icon icon="mdi:weather-sunset-down"></ha-icon>
-              <span>${sunset}</span>
-            </div>
-          </div>
-
-          <!-- Air Quality Badge -->
-          <div class="air-badge">
-            <div class="dots">
-              <span class="dot green"></span>
-              <span class="dot brown"></span>
-              <span class="dot brown"></span>
-            </div>
-            <span class="badge-text">Faible</span>
-          </div>
-
-          <!-- Air Quality Bar -->
-          <div class="air-quality-bar">
-            <div class="bar-header">
-              <ha-icon icon="mdi:air-filter"></ha-icon>
-              <span>Qualité de l'air</span>
-            </div>
-            <div class="gradient-container">
-              <div class="gradient"></div>
-              <div class="marker"></div>
-            </div>
-            <div class="quality-level">${airQuality}</div>
-          </div>
-
-          <!-- Visibility -->
-          <div class="visibility-card">
-            <div class="visibility-icon">
-              <ha-icon icon="mdi:eye"></ha-icon>
-            </div>
-            <div class="visibility-label">Visibilité</div>
-            <div class="visibility-value">${visibility} km</div>
-          </div>
-
-          <!-- Humidity -->
-          <div class="humidity-card">
-            <div class="humidity-header">
-              <ha-icon icon="mdi:water-percent"></ha-icon>
-              <span>Humidité</span>
-            </div>
-            <div class="humidity-value">${humidity} %</div>
-            <div class="dew-point">
-              <div class="dew-icon">
-                <ha-icon icon="mdi:water"></ha-icon>
-              </div>
-              <span>Point de rosée</span>
-            </div>
-          </div>
-
-          <!-- Pressure -->
-          <div class="pressure-card">
-            <div class="pressure-header">
-              <ha-icon icon="mdi:gauge"></ha-icon>
-              <span>Pression</span>
-            </div>
-            <div class="pressure-gauge">
-              <svg viewBox="0 0 200 200" class="gauge-svg">
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="70"
-                  fill="none"
-                  stroke="rgba(255, 255, 255, 0.1)"
-                  stroke-width="16"
-                />
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="70"
-                  fill="none"
-                  stroke="#8ab4f8"
-                  stroke-width="16"
-                  stroke-dasharray="440"
-                  stroke-dashoffset="110"
-                  stroke-linecap="round"
-                  transform="rotate(-90 100 100)"
-                />
-              </svg>
-              <div class="pressure-value">
-                <div class="value">${pressure}</div>
-                <div class="unit">hPa</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Pollen -->
-          ${this.config.show_pollen
-            ? html`
-                <div class="pollen-card">
-                  <div class="pollen-header">
-                    <ha-icon icon="mdi:flower-pollen"></ha-icon>
-                    <span>Pollen</span>
-                  </div>
-                  <div class="pollen-grid">
-                    <div class="pollen-item">
-                      <ha-icon icon="mdi:grass"></ha-icon>
-                      <div class="pollen-pill">
-                        <div class="pill-fill green"></div>
-                        <div class="pollen-level">1/4</div>
-                      </div>
-                      <div class="pollen-label">Herbe</div>
-                      <div class="pollen-status">Faible</div>
-                    </div>
-                    <div class="pollen-item">
-                      <ha-icon icon="mdi:tree"></ha-icon>
-                      <div class="pollen-pill">
-                        <div class="pill-fill yellow"></div>
-                        <div class="pollen-level">2/4</div>
-                      </div>
-                      <div class="pollen-label">Arbres</div>
-                      <div class="pollen-status">Modéré</div>
-                    </div>
-                    <div class="pollen-item">
-                      <ha-icon icon="mdi:flower"></ha-icon>
-                      <div class="pollen-pill">
-                        <div class="pill-fill gray"></div>
-                        <div class="pollen-level">0/4</div>
-                      </div>
-                      <div class="pollen-label">Herbacées</div>
-                      <div class="pollen-status">Aucun</div>
-                    </div>
-                  </div>
-                </div>
-              `
-            : ''}
+        <div class="pollen-grid">
+          ${this.renderPollenItem('mdi:grass', 'Graminées', gramine)}
+          ${this.renderPollenItem('mdi:tree', 'Aulne', aulne)}
+          ${this.renderPollenItem('mdi:tree-outline', 'Bouleau', bouleau)}
+          ${this.renderPollenItem('mdi:leaf', 'Olivier', olivier)}
+          ${this.renderPollenItem('mdi:flower', 'Ambroisie', ambroisie)}
+          ${this.renderPollenItem('mdi:sprout', 'Armoise', armoise)}
         </div>
 
-        <div class="footer">Google Météo</div>
+        <div class="legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #34a853"></span>
+            <span>Faible (1)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #fbbc04"></span>
+            <span>Modéré (2)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #ff9800"></span>
+            <span>Élevé (3)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background: #f44336"></span>
+            <span>Très élevé (4)</span>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -232,463 +248,167 @@ export class WeatherDashboardCard extends LitElement {
         display: block;
       }
 
-      .weather-dashboard {
-        background: linear-gradient(180deg, #1a3a52 0%, #0d2538 50%, #061829 100%);
-        border-radius: 28px;
-        padding: 28px;
-        color: #e8eaed;
+      .pollen-dashboard {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 24px;
+        padding: 32px;
+        color: white;
         font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
 
-      .header {
+      .dashboard-header {
         display: flex;
         align-items: center;
         gap: 16px;
-        margin-bottom: 24px;
+        margin-bottom: 32px;
       }
 
-      .back-icon {
-        --mdi-icon-size: 28px;
-        cursor: pointer;
-        opacity: 0.9;
-        color: #e8eaed;
+      .header-icon {
+        --mdi-icon-size: 48px;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .header-text {
+        flex: 1;
+      }
+
+      .title {
+        font-size: 36px;
+        font-weight: 500;
+        margin: 0;
+        letter-spacing: -0.5px;
       }
 
       .location {
-        font-size: 34px;
-        font-weight: 400;
-        margin: 0;
-        letter-spacing: -0.5px;
-        color: #e8eaed;
+        font-size: 16px;
+        opacity: 0.8;
+        margin-top: 4px;
       }
 
-      .grid {
+      .pollen-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
       }
 
-      /* Sun Card */
-      .sun-card {
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .sun-time {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 17px;
-        font-weight: 400;
-        color: #e8eaed;
-      }
-
-      .sun-time ha-icon {
-        --mdi-icon-size: 22px;
-        opacity: 0.8;
-        color: #8ab4f8;
-      }
-
-      /* Air Quality Badge */
-      .air-badge {
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 100px;
-        padding: 24px 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .dots {
-        display: flex;
-        gap: 8px;
-      }
-
-      .dot {
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-      }
-
-      .dot.green {
-        background: #34a853;
-        box-shadow: 0 0 10px rgba(52, 168, 83, 0.6);
-      }
-
-      .dot.brown {
-        background: rgba(255, 255, 255, 0.3);
-      }
-
-      .badge-text {
-        font-size: 13px;
-        font-weight: 400;
-        color: #e8eaed;
-      }
-
-      /* Air Quality Bar */
-      .air-quality-bar {
-        grid-column: span 2;
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 20px;
-        padding: 20px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .bar-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        margin-bottom: 14px;
-        color: #e8eaed;
-        font-weight: 400;
-        opacity: 0.9;
-      }
-
-      .bar-header ha-icon {
-        --mdi-icon-size: 18px;
-        opacity: 0.8;
-      }
-
-      .gradient-container {
-        position: relative;
-        height: 6px;
+      .pollen-item {
         background: rgba(255, 255, 255, 0.1);
-        border-radius: 6px;
-        overflow: visible;
-        margin-bottom: 12px;
-      }
-
-      .gradient {
-        height: 100%;
-        width: 100%;
-        background: linear-gradient(90deg, #34a853 0%, #fbbc04 25%, #ff9800 50%, #f44336 75%, #9c27b0 100%);
-        border-radius: 6px;
-        box-shadow: 0 2px 10px rgba(52, 168, 83, 0.4);
-      }
-
-      .marker {
-        position: absolute;
-        left: 20%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 14px;
-        height: 14px;
-        background: white;
-        border: 2px solid rgba(0, 0, 0, 0.3);
-        border-radius: 50%;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-      }
-
-      .quality-level {
-        font-size: 15px;
-        font-weight: 400;
-        color: #e8eaed;
-      }
-
-      /* Visibility */
-      .visibility-card {
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        aspect-ratio: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .visibility-icon ha-icon {
-        --mdi-icon-size: 26px;
-        margin-bottom: 10px;
-        opacity: 0.9;
-        color: #8ab4f8;
-      }
-
-      .visibility-label {
-        font-size: 12px;
-        color: #e8eaed;
-        margin-bottom: 6px;
-        font-weight: 400;
-        opacity: 0.8;
-      }
-
-      .visibility-value {
-        font-size: 28px;
-        font-weight: 400;
-        letter-spacing: -0.5px;
-        color: #e8eaed;
-      }
-
-      /* Humidity */
-      .humidity-card {
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 20px;
-        padding: 20px;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .humidity-header {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 12px;
-        margin-bottom: 14px;
-        color: #e8eaed;
-        font-weight: 400;
-        opacity: 0.9;
-      }
-
-      .humidity-header ha-icon {
-        --mdi-icon-size: 16px;
-        opacity: 0.8;
-      }
-
-      .humidity-value {
-        font-size: 44px;
-        font-weight: 300;
-        letter-spacing: -1.5px;
-        margin-bottom: 14px;
-        color: #e8eaed;
-      }
-
-      .dew-point {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 12px;
-        color: #e8eaed;
-        opacity: 0.8;
-      }
-
-      .dew-icon {
-        background: rgba(251, 188, 4, 0.9);
-        border-radius: 50%;
-        width: 26px;
-        height: 26px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 2px 8px rgba(251, 188, 4, 0.4);
-      }
-
-      .dew-icon ha-icon {
-        --mdi-icon-size: 14px;
-        color: white;
-      }
-
-      /* Pressure */
-      .pressure-card {
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        aspect-ratio: 1;
-        padding: 18px;
-        position: relative;
-        backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-      }
-
-      .pressure-header {
-        position: absolute;
-        top: 18px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        color: #e8eaed;
-        z-index: 10;
-        font-weight: 400;
-        opacity: 0.9;
-      }
-
-      .pressure-header ha-icon {
-        --mdi-icon-size: 14px;
-        opacity: 0.8;
-      }
-
-      .pressure-gauge {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .gauge-svg {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-      }
-
-      .pressure-value {
-        position: relative;
-        z-index: 5;
-        text-align: center;
-      }
-
-      .pressure-value .value {
-        font-size: 36px;
-        font-weight: 300;
-        letter-spacing: -0.5px;
-        line-height: 1;
-        color: #e8eaed;
-      }
-
-      .pressure-value .unit {
-        font-size: 12px;
-        color: #e8eaed;
-        opacity: 0.7;
-        margin-top: 6px;
-      }
-
-      /* Pollen */
-      .pollen-card {
-        grid-column: span 2;
-        background: rgba(30, 45, 60, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 24px;
         padding: 24px;
         backdrop-filter: blur(20px);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      .pollen-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
       }
 
       .pollen-header {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-size: 13px;
+        gap: 12px;
         margin-bottom: 20px;
-        font-weight: 400;
-        color: #e8eaed;
-        opacity: 0.9;
       }
 
       .pollen-header ha-icon {
-        --mdi-icon-size: 18px;
-        opacity: 0.8;
+        --mdi-icon-size: 28px;
+        color: rgba(255, 255, 255, 0.9);
       }
 
-      .pollen-grid {
+      .pollen-name {
+        font-size: 18px;
+        font-weight: 500;
+      }
+
+      .pollen-comparison {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
       }
 
-      .pollen-item {
+      .pollen-day {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: 12px;
       }
 
-      .pollen-item ha-icon {
-        --mdi-icon-size: 20px;
-        margin-bottom: 6px;
+      .day-label {
+        font-size: 12px;
+        font-weight: 500;
         opacity: 0.8;
-        color: #8ab4f8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
       }
 
-      .pollen-pill {
-        width: 70px;
-        height: 70px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 50%;
-        position: relative;
+      .pollen-ring {
+        width: 100px;
+        height: 100px;
+      }
+
+      .pollen-progress {
+        transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .level-text {
+        font-size: 20px;
+        font-weight: 600;
+        fill: white;
+      }
+
+      .concentration {
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0.9;
+      }
+
+      .level-label {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .legend-item {
         display: flex;
         align-items: center;
-        justify-content: center;
-      }
-
-      .pill-fill {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        border-radius: 50%;
-        border: 4px solid transparent;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        box-sizing: border-box;
-      }
-
-      .pill-fill.green {
-        border-color: #34a853;
-        box-shadow: 0 0 12px rgba(52, 168, 83, 0.4);
-      }
-
-      .pill-fill.yellow {
-        border-color: #fbbc04;
-        box-shadow: 0 0 12px rgba(251, 188, 4, 0.4);
-      }
-
-      .pill-fill.gray {
-        border-color: rgba(255, 255, 255, 0.2);
-      }
-
-      .pollen-pill .pollen-level {
-        position: relative;
-        z-index: 1;
-        font-size: 15px;
-        font-weight: 400;
-        color: #e8eaed;
-      }
-
-      .pollen-item > .pollen-level {
-        display: none;
-      }
-
-      .pollen-label {
-        font-size: 12px;
-        font-weight: 400;
-        color: #e8eaed;
-        opacity: 0.8;
-      }
-
-      .pollen-status {
-        font-size: 11px;
-        color: #e8eaed;
-        opacity: 0.7;
-      }
-
-      .footer {
-        text-align: center;
+        gap: 8px;
         font-size: 13px;
-        color: #e8eaed;
-        margin-top: 20px;
-        text-decoration: underline;
-        letter-spacing: 0.2px;
-        opacity: 0.7;
+        opacity: 0.9;
+      }
+
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        box-shadow: 0 0 8px currentColor;
       }
 
       @media (max-width: 600px) {
-        .grid {
+        .pollen-dashboard {
+          padding: 20px;
+        }
+
+        .pollen-grid {
           grid-template-columns: 1fr;
         }
 
-        .air-quality-bar,
-        .pollen-card {
-          grid-column: span 1;
+        .title {
+          font-size: 28px;
         }
       }
     `;
@@ -702,14 +422,14 @@ export class WeatherDashboardCard extends LitElement {
 // Register the card
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
-  type: 'weather-dashboard-card',
-  name: 'Weather Dashboard Card',
-  description: 'A beautiful weather and pollen dashboard card',
+  type: 'pollen-dashboard-card',
+  name: 'Pollen Dashboard Card',
+  description: 'A modern pollen levels dashboard card for Home Assistant',
   preview: true,
 });
 
 console.info(
-  `%c WEATHER-DASHBOARD-CARD %c v4.0.0 `,
-  'color: white; background: #1a3a52; font-weight: 700;',
-  'color: #1a3a52; background: white; font-weight: 700;'
+  `%c POLLEN-DASHBOARD-CARD %c v1.0.0 `,
+  'color: white; background: #667eea; font-weight: 700;',
+  'color: #667eea; background: white; font-weight: 700;'
 );
