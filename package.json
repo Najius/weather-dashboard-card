@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/enguerranavril/weather-dashboard-card.git"
+    "url": "git+https://github.com/Najius/weather-dashboard-card.git"
   },
   "keywords": [
     "home-assistant",
@@ -22,12 +22,12 @@
     "custom-card",
     "lovelace"
   ],
-  "author": "Enguerran Avril",
+  "author": "Najius",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/enguerranavril/weather-dashboard-card/issues"
+    "url": "https://github.com/Najius/weather-dashboard-card/issues"
   },
-  "homepage": "https://github.com/enguerranavril/weather-dashboard-card#readme",
+  "homepage": "https://github.com/Najius/weather-dashboard-card#readme",
   "dependencies": {
     "lit": "^3.1.2"
   },

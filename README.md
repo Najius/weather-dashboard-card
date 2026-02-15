@@ -1,8 +1,8 @@
 # Weather Dashboard Card for Home Assistant
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![GitHub Release](https://img.shields.io/github/release/enguerranavril/weather-dashboard-card.svg)](https://github.com/enguerranavril/weather-dashboard-card/releases)
-[![License](https://img.shields.io/github/license/enguerranavril/weather-dashboard-card.svg)](LICENSE)
+[![GitHub Release](https://img.shields.io/github/release/Najius/weather-dashboard-card.svg)](https://github.com/Najius/weather-dashboard-card/releases)
+[![License](https://img.shields.io/github/license/Najius/weather-dashboard-card.svg)](LICENSE)
 
 A beautiful, modern weather and pollen dashboard card for Home Assistant inspired by premium weather apps.
 
@@ -27,7 +27,7 @@ A beautiful, modern weather and pollen dashboard card for Home Assistant inspire
 2. Click on "Frontend"
 3. Click the three dots in the top right corner
 4. Select "Custom repositories"
-5. Add this repository URL: `https://github.com/enguerranavril/weather-dashboard-card`
+5. Add this repository URL: `https://github.com/Najius/weather-dashboard-card`
 6. Select category: "Lovelace"
 7. Click "Add"
 8. Find "Weather Dashboard Card" in HACS and install it
@@ -35,7 +35,7 @@ A beautiful, modern weather and pollen dashboard card for Home Assistant inspire
 
 ### Manual Installation
 
-1. Download the `weather-dashboard-card.js` file from the [latest release](https://github.com/enguerranavril/weather-dashboard-card/releases)
+1. Download the `weather-dashboard-card.js` file from the [latest release](https://github.com/Najius/weather-dashboard-card/releases)
 2. Copy it to your `config/www` folder
 3. Add the resource in your Lovelace dashboard:
    ```yaml
@@ -134,7 +134,7 @@ pollen_entities:
 
 ```bash
 # Clone the repository
-git clone https://github.com/enguerranavril/weather-dashboard-card.git
+git clone https://github.com/Najius/weather-dashboard-card.git
 cd weather-dashboard-card
 
 # Install dependencies
@@ -176,10 +176,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you like this card, please consider:
 - ⭐ Starring the repository
-- 🐛 [Reporting bugs](https://github.com/enguerranavril/weather-dashboard-card/issues)
-- 💡 [Suggesting features](https://github.com/enguerranavril/weather-dashboard-card/issues)
-- ☕ [Buying me a coffee](https://www.buymeacoffee.com/enguerranavril)
+- 🐛 [Reporting bugs](https://github.com/Najius/weather-dashboard-card/issues)
+- 💡 [Suggesting features](https://github.com/Najius/weather-dashboard-card/issues)
+- ☕ [Buying me a coffee](https://www.buymeacoffee.com/najius)
 
 ## Changelog
 
-See [RELEASES](https://github.com/enguerranavril/weather-dashboard-card/releases) for version history.
+See [RELEASES](https://github.com/Najius/weather-dashboard-card/releases) for version history.
