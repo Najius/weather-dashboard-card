@@ -156,16 +156,16 @@ export class WeatherDashboardCard extends LitElement {
                   cy="100"
                   r="70"
                   fill="none"
-                  stroke="rgba(100, 100, 100, 0.3)"
-                  stroke-width="25"
+                  stroke="rgba(255, 255, 255, 0.1)"
+                  stroke-width="16"
                 />
                 <circle
                   cx="100"
                   cy="100"
                   r="70"
                   fill="none"
-                  stroke="#d4c4a8"
-                  stroke-width="25"
+                  stroke="#8ab4f8"
+                  stroke-width="16"
                   stroke-dasharray="440"
                   stroke-dashoffset="110"
                   stroke-linecap="round"
@@ -191,27 +191,27 @@ export class WeatherDashboardCard extends LitElement {
                     <div class="pollen-item">
                       <ha-icon icon="mdi:grass"></ha-icon>
                       <div class="pollen-pill">
-                        <div class="pill-fill green" style="height: 25%"></div>
+                        <div class="pill-fill green"></div>
+                        <div class="pollen-level">1/4</div>
                       </div>
-                      <div class="pollen-level">1/4</div>
                       <div class="pollen-label">Herbe</div>
                       <div class="pollen-status">Faible</div>
                     </div>
                     <div class="pollen-item">
                       <ha-icon icon="mdi:tree"></ha-icon>
                       <div class="pollen-pill">
-                        <div class="pill-fill yellow" style="height: 50%"></div>
+                        <div class="pill-fill yellow"></div>
+                        <div class="pollen-level">2/4</div>
                       </div>
-                      <div class="pollen-level">2/4</div>
                       <div class="pollen-label">Arbres</div>
                       <div class="pollen-status">Modéré</div>
                     </div>
                     <div class="pollen-item">
                       <ha-icon icon="mdi:flower"></ha-icon>
                       <div class="pollen-pill">
-                        <div class="pill-fill gray" style="height: 0%"></div>
+                        <div class="pill-fill gray"></div>
+                        <div class="pollen-level">0/4</div>
                       </div>
-                      <div class="pollen-level">0/4</div>
                       <div class="pollen-label">Herbacées</div>
                       <div class="pollen-status">Aucun</div>
                     </div>
@@ -233,65 +233,74 @@ export class WeatherDashboardCard extends LitElement {
       }
 
       .weather-dashboard {
-        background: linear-gradient(180deg, #5c7eb3 0%, #3d5a8c 50%, #2d4570 100%);
-        border-radius: 24px;
-        padding: 24px;
-        color: white;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: linear-gradient(180deg, #1a3a52 0%, #0d2538 50%, #061829 100%);
+        border-radius: 28px;
+        padding: 28px;
+        color: #e8eaed;
+        font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       }
 
       .header {
         display: flex;
         align-items: center;
         gap: 16px;
-        margin-bottom: 20px;
+        margin-bottom: 24px;
       }
 
       .back-icon {
         --mdi-icon-size: 28px;
         cursor: pointer;
+        opacity: 0.9;
+        color: #e8eaed;
       }
 
       .location {
-        font-size: 32px;
-        font-weight: 600;
+        font-size: 34px;
+        font-weight: 400;
         margin: 0;
         letter-spacing: -0.5px;
+        color: #e8eaed;
       }
 
       .grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
+        gap: 12px;
       }
 
       /* Sun Card */
       .sun-card {
-        background: rgba(0, 0, 0, 0.35);
-        border-radius: 24px;
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
         padding: 20px;
         display: flex;
         flex-direction: column;
         gap: 14px;
         backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .sun-time {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-size: 20px;
-        font-weight: 600;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 400;
+        color: #e8eaed;
       }
 
       .sun-time ha-icon {
-        --mdi-icon-size: 26px;
+        --mdi-icon-size: 22px;
+        opacity: 0.8;
+        color: #8ab4f8;
       }
 
       /* Air Quality Badge */
       .air-badge {
-        background: rgba(40, 30, 25, 0.9);
-        border-radius: 32px 32px 100px 100px;
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 100px;
         padding: 24px 20px;
         display: flex;
         flex-direction: column;
@@ -299,61 +308,67 @@ export class WeatherDashboardCard extends LitElement {
         justify-content: center;
         gap: 16px;
         backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .dots {
         display: flex;
-        gap: 10px;
+        gap: 8px;
       }
 
       .dot {
-        width: 20px;
-        height: 20px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
       }
 
       .dot.green {
-        background: #4ade80;
-        box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+        background: #34a853;
+        box-shadow: 0 0 10px rgba(52, 168, 83, 0.6);
       }
 
       .dot.brown {
-        background: #6b5444;
+        background: rgba(255, 255, 255, 0.3);
       }
 
       .badge-text {
-        font-size: 15px;
-        font-weight: 600;
-        opacity: 0.95;
+        font-size: 13px;
+        font-weight: 400;
+        color: #e8eaed;
       }
 
       /* Air Quality Bar */
       .air-quality-bar {
         grid-column: span 2;
-        background: rgba(0, 0, 0, 0.35);
-        border-radius: 24px;
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
         padding: 20px;
         backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .bar-header {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 15px;
+        font-size: 13px;
         margin-bottom: 14px;
+        color: #e8eaed;
+        font-weight: 400;
         opacity: 0.9;
       }
 
       .bar-header ha-icon {
-        --mdi-icon-size: 22px;
+        --mdi-icon-size: 18px;
+        opacity: 0.8;
       }
 
       .gradient-container {
         position: relative;
-        height: 10px;
-        background: rgba(60, 60, 60, 0.4);
-        border-radius: 10px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
         overflow: visible;
         margin-bottom: 12px;
       }
@@ -361,8 +376,9 @@ export class WeatherDashboardCard extends LitElement {
       .gradient {
         height: 100%;
         width: 100%;
-        background: linear-gradient(90deg, #4ade80 0%, #fbbf24 33%, #f87171 66%, #c084fc 100%);
-        border-radius: 10px;
+        background: linear-gradient(90deg, #34a853 0%, #fbbc04 25%, #ff9800 50%, #f44336 75%, #9c27b0 100%);
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(52, 168, 83, 0.4);
       }
 
       .marker {
@@ -370,21 +386,24 @@ export class WeatherDashboardCard extends LitElement {
         left: 20%;
         top: 50%;
         transform: translate(-50%, -50%);
-        width: 18px;
-        height: 18px;
+        width: 14px;
+        height: 14px;
         background: white;
+        border: 2px solid rgba(0, 0, 0, 0.3);
         border-radius: 50%;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
       }
 
       .quality-level {
-        font-size: 18px;
-        font-weight: 600;
+        font-size: 15px;
+        font-weight: 400;
+        color: #e8eaed;
       }
 
       /* Visibility */
       .visibility-card {
-        background: linear-gradient(135deg, #6b5444 0%, #4a3a2d 100%);
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 50%;
         aspect-ratio: 1;
         display: flex;
@@ -392,103 +411,121 @@ export class WeatherDashboardCard extends LitElement {
         align-items: center;
         justify-content: center;
         padding: 20px;
-        box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .visibility-icon ha-icon {
-        --mdi-icon-size: 32px;
-        margin-bottom: 8px;
+        --mdi-icon-size: 26px;
+        margin-bottom: 10px;
+        opacity: 0.9;
+        color: #8ab4f8;
       }
 
       .visibility-label {
-        font-size: 14px;
-        opacity: 0.85;
-        margin-bottom: 4px;
+        font-size: 12px;
+        color: #e8eaed;
+        margin-bottom: 6px;
+        font-weight: 400;
+        opacity: 0.8;
       }
 
       .visibility-value {
-        font-size: 36px;
-        font-weight: 700;
-        letter-spacing: -1px;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.5px;
+        color: #e8eaed;
       }
 
       /* Humidity */
       .humidity-card {
-        background: linear-gradient(135deg, #5a4a3d 0%, #3d2f25 100%);
-        border-radius: 24px;
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
         padding: 20px;
         backdrop-filter: blur(20px);
-        box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .humidity-header {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 14px;
-        margin-bottom: 12px;
+        font-size: 12px;
+        margin-bottom: 14px;
+        color: #e8eaed;
+        font-weight: 400;
         opacity: 0.9;
       }
 
       .humidity-header ha-icon {
-        --mdi-icon-size: 20px;
+        --mdi-icon-size: 16px;
+        opacity: 0.8;
       }
 
       .humidity-value {
-        font-size: 52px;
-        font-weight: 700;
-        letter-spacing: -2px;
-        margin-bottom: 12px;
+        font-size: 44px;
+        font-weight: 300;
+        letter-spacing: -1.5px;
+        margin-bottom: 14px;
+        color: #e8eaed;
       }
 
       .dew-point {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 14px;
-        opacity: 0.85;
+        font-size: 12px;
+        color: #e8eaed;
+        opacity: 0.8;
       }
 
       .dew-icon {
-        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        background: rgba(251, 188, 4, 0.9);
         border-radius: 50%;
-        width: 32px;
-        height: 32px;
+        width: 26px;
+        height: 26px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+        box-shadow: 0 2px 8px rgba(251, 188, 4, 0.4);
       }
 
       .dew-icon ha-icon {
-        --mdi-icon-size: 18px;
+        --mdi-icon-size: 14px;
+        color: white;
       }
 
       /* Pressure */
       .pressure-card {
-        background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 50%;
         aspect-ratio: 1;
-        padding: 16px;
+        padding: 18px;
         position: relative;
-        box-shadow: inset 0 2px 20px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .pressure-header {
         position: absolute;
-        top: 20px;
+        top: 18px;
         left: 50%;
         transform: translateX(-50%);
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        opacity: 0.85;
+        gap: 6px;
+        font-size: 12px;
+        color: #e8eaed;
         z-index: 10;
+        font-weight: 400;
+        opacity: 0.9;
       }
 
       .pressure-header ha-icon {
-        --mdi-icon-size: 18px;
+        --mdi-icon-size: 14px;
+        opacity: 0.8;
       }
 
       .pressure-gauge {
@@ -513,38 +550,45 @@ export class WeatherDashboardCard extends LitElement {
       }
 
       .pressure-value .value {
-        font-size: 42px;
-        font-weight: 700;
-        letter-spacing: -1px;
+        font-size: 36px;
+        font-weight: 300;
+        letter-spacing: -0.5px;
         line-height: 1;
+        color: #e8eaed;
       }
 
       .pressure-value .unit {
-        font-size: 14px;
+        font-size: 12px;
+        color: #e8eaed;
         opacity: 0.7;
-        margin-top: 4px;
+        margin-top: 6px;
       }
 
       /* Pollen */
       .pollen-card {
         grid-column: span 2;
-        background: rgba(0, 0, 0, 0.35);
-        border-radius: 32px;
+        background: rgba(30, 45, 60, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 24px;
         padding: 24px;
         backdrop-filter: blur(20px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
       }
 
       .pollen-header {
         display: flex;
         align-items: center;
-        gap: 12px;
-        font-size: 16px;
+        gap: 10px;
+        font-size: 13px;
         margin-bottom: 20px;
-        font-weight: 600;
+        font-weight: 400;
+        color: #e8eaed;
+        opacity: 0.9;
       }
 
       .pollen-header ha-icon {
-        --mdi-icon-size: 24px;
+        --mdi-icon-size: 18px;
+        opacity: 0.8;
       }
 
       .pollen-grid {
@@ -561,66 +605,80 @@ export class WeatherDashboardCard extends LitElement {
       }
 
       .pollen-item ha-icon {
-        --mdi-icon-size: 28px;
-        margin-bottom: 4px;
+        --mdi-icon-size: 20px;
+        margin-bottom: 6px;
+        opacity: 0.8;
+        color: #8ab4f8;
       }
 
       .pollen-pill {
         width: 70px;
-        height: 120px;
-        background: rgba(80, 80, 80, 0.4);
-        border-radius: 50px;
+        height: 70px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
         position: relative;
-        overflow: hidden;
-        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .pill-fill {
         position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        border-radius: 50px;
-        transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 4px solid transparent;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
       }
 
       .pill-fill.green {
-        background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
-        box-shadow: 0 -2px 15px rgba(74, 222, 128, 0.5);
+        border-color: #34a853;
+        box-shadow: 0 0 12px rgba(52, 168, 83, 0.4);
       }
 
       .pill-fill.yellow {
-        background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
-        box-shadow: 0 -2px 15px rgba(251, 191, 36, 0.5);
+        border-color: #fbbc04;
+        box-shadow: 0 0 12px rgba(251, 188, 4, 0.4);
       }
 
       .pill-fill.gray {
-        background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+        border-color: rgba(255, 255, 255, 0.2);
       }
 
-      .pollen-level {
+      .pollen-pill .pollen-level {
+        position: relative;
+        z-index: 1;
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 400;
+        color: #e8eaed;
+      }
+
+      .pollen-item > .pollen-level {
+        display: none;
       }
 
       .pollen-label {
-        font-size: 13px;
-        font-weight: 600;
-        opacity: 0.9;
+        font-size: 12px;
+        font-weight: 400;
+        color: #e8eaed;
+        opacity: 0.8;
       }
 
       .pollen-status {
-        font-size: 12px;
+        font-size: 11px;
+        color: #e8eaed;
         opacity: 0.7;
       }
 
       .footer {
         text-align: center;
-        font-size: 15px;
-        opacity: 0.8;
+        font-size: 13px;
+        color: #e8eaed;
         margin-top: 20px;
         text-decoration: underline;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.2px;
+        opacity: 0.7;
       }
 
       @media (max-width: 600px) {
@@ -651,7 +709,7 @@ export class WeatherDashboardCard extends LitElement {
 });
 
 console.info(
-  `%c WEATHER-DASHBOARD-CARD %c v2.0.0 `,
-  'color: white; background: #5c7eb3; font-weight: 700;',
-  'color: #5c7eb3; background: white; font-weight: 700;'
+  `%c WEATHER-DASHBOARD-CARD %c v4.0.0 `,
+  'color: white; background: #1a3a52; font-weight: 700;',
+  'color: #1a3a52; background: white; font-weight: 700;'
 );

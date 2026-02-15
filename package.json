@@ -1,6 +1,6 @@
 {
   "name": "weather-dashboard-card",
-  "version": "1.0.0",
+  "version": "4.0.0",
   "description": "A beautiful weather and pollen dashboard card for Home Assistant",
   "main": "dist/weather-dashboard-card.js",
   "scripts": {
